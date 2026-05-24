@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Details</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .payment-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .payment-header h1 {
+            color: #ff4e50;
+            margin-bottom: 10px;
+        }
+
+        .payment-info {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .payment-info h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        .status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status.DRAFT {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.SUBMITTED {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status.APPROVED {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.REJECTED {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #ff4e50;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #e03e3f;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="payment-container">
+            <div class="payment-header">
+                <h1>Payment Details</h1>
+            </div>
+
+            <div class="payment-info">
+                <h3>Payment Information</h3>
+                <div class="info-row">
+                    <span class="info-label">Payment ID:</span>
+                    <span class="info-value" th:text="${payment.id}">12345</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Amount:</span>
+                    <span class="info-value">Rs. <span th:text="${payment.amount}">1000.00</span></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Payer Name:</span>
+                    <span class="info-value" th:text="${payment.payerName}">John Doe</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status:</span>
+                    <span class="status" th:classappend="${payment.status}" th:text="${payment.status}">DRAFT</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Created:</span>
+                    <span class="info-value" th:text="${#temporals.format(payment.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2025 10:00</span>
+                </div>
+                <div class="info-row" th:if="${payment.notes}">
+                    <span class="info-label">Notes:</span>
+                    <span class="info-value" th:text="${payment.notes}">Additional notes</span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <a th:href="@{/draft-payments/my-payments}" class="btn btn-secondary">Back to Payments</a>
+                <a th:href="@{'/draft-payments/edit/' + ${payment.id}}" class="btn btn-primary" th:if="${payment.status.name() == 'DRAFT'}">Edit Payment</a>
+                <form th:action="@{'/draft-payments/submit/' + ${payment.id}}" method="post" th:if="${payment.status.name() == 'DRAFT'}" style="display:inline;">
+                    <button type="submit" class="btn btn-success">Submit Payment</button>
+                </form>
+                <form th:action="@{'/draft-payments/delete/' + ${payment.id}}" method="post" th:if="${payment.status.name() == 'DRAFT'}" style="display:inline;" onsubmit="return confirm('Are you sure?')">
+                    <button type="submit" class="btn btn-danger">Delete Payment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

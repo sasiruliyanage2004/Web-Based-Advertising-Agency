@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Campaign Analytics')"></head>
+<body>
+<nav th:replace="fragments/header :: navbar"></nav>
+<div class="container page">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 th:text="${campaign.campaignName}">Campaign Analytics</h2>
+            <p class="text-muted">Detailed performance metrics and insights</p>
+        </div>
+        <div>
+            <a class="btn btn-outline-secondary" th:href="@{/analytics}">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Date Range Selector -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" th:action="@{/analytics/campaign/{id}(id=${campaign.id})}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-control" name="startDate" th:value="${startDate}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">End Date</label>
+                        <input type="date" class="form-control" name="endDate" th:value="${endDate}">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary">Update Range</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-eye display-4 text-primary"></i>
+                    <h5 class="card-title mt-2">Impressions</h5>
+                    <h3 class="text-primary" th:text="${analytics.impressions}">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-cursor display-4 text-success"></i>
+                    <h5 class="card-title mt-2">Clicks</h5>
+                    <h3 class="text-success" th:text="${analytics.clicks}">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-graph-up display-4 text-warning"></i>
+                    <h5 class="card-title mt-2">Conversions</h5>
+                    <h3 class="text-warning" th:text="${analytics.conversions}">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-star display-4 text-info"></i>
+                    <h5 class="card-title mt-2">Stars</h5>
+                    <h3 class="text-info" th:text="${analytics.stars}">0</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Rates -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Click-Through Rate</h5>
+                    <h2 class="text-primary" th:text="${#numbers.formatDecimal(analytics.clickThroughRate, 1, 2)} + '%'">0%</h2>
+                    <p class="text-muted">Clicks per impression</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Conversion Rate</h5>
+                    <h2 class="text-success" th:text="${#numbers.formatDecimal(analytics.conversionRate, 1, 2)} + '%'">0%</h2>
+                    <p class="text-muted">Conversions per click</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Chart -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Performance Over Time</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="performanceChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Campaign Information -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Campaign Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Name:</strong></td>
+                            <td th:text="${campaign.campaignName}">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Category:</strong></td>
+                            <td th:text="${campaign.category.displayName}">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status:</strong></td>
+                            <td><span class="badge bg-primary" th:text="${campaign.status}">-</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Brand:</strong></td>
+                            <td th:text="${campaign.brand}">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Target Audience:</strong></td>
+                            <td th:text="${campaign.targetAudience}">-</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Performance Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Impressions</span>
+                            <span th:text="${analytics.impressions}">0</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Clicks</span>
+                            <span th:text="${analytics.clicks}">0</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" role="progressbar"
+                                 th:style="'width: ' + ${analytics.impressions > 0 ? (analytics.clicks / analytics.impressions * 100) : 0} + '%'"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Conversions</span>
+                            <span th:text="${analytics.conversions}">0</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" role="progressbar"
+                                 th:style="'width: ' + ${analytics.clicks > 0 ? (analytics.conversions / analytics.clicks * 100) : 0} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize the performance chart
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+
+        const dailyImpressions = /*[[${analytics.dailyImpressions}]]*/ {};
+        const dailyClicks = /*[[${analytics.dailyClicks}]]*/ {};
+        const dailyConversions = /*[[${analytics.dailyConversions}]]*/ {};
+
+        const labels = Object.keys(dailyImpressions);
+        const impressions = Object.values(dailyImpressions);
+        const clicks = Object.values(dailyClicks);
+        const conversions = Object.values(dailyConversions);
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Impressions',
+                        data: impressions,
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.1
+                    },
+                    {
+                        label: 'Clicks',
+                        data: clicks,
+                        borderColor: 'rgb(54, 162, 235)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        tension: 0.1
+                    },
+                    {
+                        label: 'Conversions',
+                        data: conversions,
+                        borderColor: 'rgb(255, 99, 132)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        tension: 0.1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

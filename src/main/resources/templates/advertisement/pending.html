@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Advertisements</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #ff4e50;
+            margin-bottom: 10px;
+        }
+
+        .advertisements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .advertisement-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .advertisement-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .advertisement-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .advertisement-content {
+            padding: 20px;
+        }
+
+        .advertisement-content h3 {
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .advertisement-content p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .advertisement-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .advertisement-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Pending Advertisements</h1>
+            <p>Review and approve pending advertisements</p>
+        </div>
+
+        <!-- Advertisements Grid -->
+        <div class="advertisements-grid" th:if="${advertisements != null and !advertisements.empty}">
+            <div class="advertisement-card" th:each="ad : ${advertisements}">
+                <img th:if="${ad.imagePath}" th:src="@{'/' + ${ad.imagePath}}" alt="Advertisement" />
+                <img th:unless="${ad.imagePath}" src="https://source.unsplash.com/400x200/?advertisement" alt="Advertisement" />
+                <div class="advertisement-content">
+                    <h3 th:text="${ad.title}">Advertisement Title</h3>
+                    <p th:text="${ad.content}">Advertisement content...</p>
+                    
+                    <div class="advertisement-meta">
+                        <span class="status">PENDING</span>
+                        <small th:text="${#temporals.format(ad.createdAt, 'dd/MM/yyyy HH:mm')}">Date</small>
+                    </div>
+
+                    <p><strong>Campaign:</strong> <span th:text="${ad.campaign.campaignName}"></span></p>
+                    <p><strong>User:</strong> <span th:text="${ad.user.username}"></span></p>
+
+                    <div class="advertisement-actions">
+                        <a th:href="@{'/advertisements/approve/' + ${ad.id}}" class="btn btn-success">Approve</a>
+                        <a th:href="@{'/advertisements/reject/' + ${ad.id}}" class="btn btn-danger">Reject</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" th:if="${advertisements == null or advertisements.empty}">
+            <h3>No Pending Advertisements</h3>
+            <p>All advertisements have been reviewed.</p>
+        </div>
+    </div>
+</body>
+</html>

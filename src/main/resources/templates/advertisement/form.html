@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Advertisement - <span th:text="${campaign.campaignName}"></span></title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            color: #ff4e50;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: #666;
+        }
+
+        .campaign-info {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .campaign-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .campaign-info p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff4e50;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .file-input {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            background: #ff4e50;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .file-input:hover {
+            background: #e03e3f;
+        }
+
+        .file-input input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #ff4e50;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #e03e3f;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .form-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-note h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .form-note p {
+            color: #856404;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="form-container">
+        <div class="form-header">
+            <h1>Create Advertisement</h1>
+            <p>Post your advertisement for this campaign</p>
+        </div>
+
+        <!-- Campaign Information -->
+        <div class="campaign-info">
+            <h3 th:text="${campaign.campaignName}">Campaign Name</h3>
+            <p th:text="${campaign.description}">Campaign Description</p>
+            <p><strong>Brand:</strong> <span th:text="${campaign.brand}"></span></p>
+            <p><strong>Target Audience:</strong> <span th:text="${campaign.targetAudience}"></span></p>
+        </div>
+
+        <!-- Form Note -->
+        <div class="form-note">
+            <h4>Important Note</h4>
+            <p>After creating your advertisement, you will need to make a payment to activate it. The payment form will be available in your profile page.</p>
+        </div>
+
+        <!-- Advertisement Form -->
+        <form th:action="@{'/advertisements/create/' + ${campaign.id}}" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="title">Advertisement Title *</label>
+                <input type="text" id="title" name="title" required maxlength="200" placeholder="Enter a catchy title for your advertisement">
+            </div>
+
+            <div class="form-group">
+                <label for="content">Advertisement Content *</label>
+                <textarea id="content" name="content" required maxlength="2000" placeholder="Describe your product or service in detail..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="imageFile">Advertisement Image (Optional)</label>
+                <div class="file-input">
+                    <input type="file" id="imageFile" name="imageFile" accept="image/*">
+                    Choose Image
+                </div>
+                <div class="file-info">
+                    Supported formats: JPG, PNG, GIF. Max size: 5MB
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">Create Advertisement</button>
+                <a th:href="@{'/campaigns/' + ${campaign.id} + '/advertisements'}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

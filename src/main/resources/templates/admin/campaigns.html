@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('Admin - Campaigns')"></head>
+<body>
+<nav th:replace="fragments/header :: navbar"></nav>
+<div class="container page">
+    <div class="card p-3 mb-3">
+        <form class="row g-2" method="get" th:action="@{/admin/campaigns}">
+            <div class="col-auto">
+                <label class="form-label">Status</label>
+                <select class="form-select" name="status">
+                    <option th:value="" th:selected="${selectedStatus == null}">All</option>
+                    <option th:each="s : ${statuses}"
+                            th:text="${s}"
+                            th:value="${s}"
+                            th:selected="${selectedStatus == s}"></option>
+                </select>
+            </div>
+            <div class="col-auto align-self-end">
+                <button class="btn btn-primary" type="submit">Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card p-0">
+        <table class="table table-striped mb-0">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Owner</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Brand</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${campaigns}">
+                <td th:text="${c.id}"></td>
+                <td th:text="${c.campaignName}"></td>
+                <td th:text="${c.owner.username}"></td>
+                <td th:text="${c.startDate}"></td>
+                <td th:text="${c.endDate}"></td>
+                <td th:text="${c.brand}"></td>
+                <td th:text="${c.status}"></td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{'/admin/campaigns/' + ${c.id} + '/edit'}">Edit</a>
+                    <form class="d-inline" th:action="@{'/admin/campaigns/' + ${c.id} + '/status'}" method="post">
+                        <select class="form-select d-inline w-auto" name="status">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${c.status == s}"></option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Set Status</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+
+

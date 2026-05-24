@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Details - Ad Agency</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #ff4e50, #fc913a, #f9d423, #ede574, #e1f5c4);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .nav-logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .campaign-details {
+            background: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .campaign-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .campaign-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .campaign-info h2 {
+            color: #ff4e50;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .campaign-info .date-range {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .campaign-info .info-item {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .campaign-info .info-item strong {
+            color: #333;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: #ff4e50;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #e03e3f;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        @media (max-width: 768px) {
+            .campaign-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <a href="/" class="nav-logo">Ad Agency</a>
+        </div>
+        <div class="nav-menu">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/campaigns" class="nav-link">Campaigns</a>
+            <a href="/advertisements/my-ads" class="nav-link">My Ads</a>
+            <a href="/draft-payments/my-payments" class="nav-link">My Payments</a>
+            <a href="/announcements/active" class="nav-link">Announcements</a>
+            <a href="/profile" class="nav-link">Profile</a>
+            <a href="/admin/dashboard" class="nav-link">Admin</a>
+            <a href="/analytics" class="nav-link">Analytics</a>
+            <a href="/login" class="nav-link">Login</a>
+            <a href="/register" class="nav-link">Register</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="campaign-details">
+        <div class="campaign-content">
+            <div class="campaign-image-section">
+                <img class="campaign-image" th:if="${campaign.imagePath}" th:src="@{${campaign.imagePath}}" alt="Campaign image" />
+            </div>
+            <div class="campaign-info">
+                <h2 th:text="${campaign.campaignName}"></h2>
+                <div class="date-range" th:text="'From ' + ${campaign.startDate} + ' to ' + ${campaign.endDate}"></div>
+                <div class="info-item"><strong>Brand: </strong><span th:text="${campaign.brand}"></span></div>
+                <div class="info-item"><strong>Target Audience: </strong><span th:text="${campaign.targetAudience}"></span></div>
+                <div class="info-item"><strong>Status: </strong><span th:text="${campaign.status}"></span></div>
+                <div class="info-item"><strong>Description: </strong><span th:text="${campaign.description}"></span></div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+
+

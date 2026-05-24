@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ad Agency - Register</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(120deg, #ff4e50, #fc913a, #f9d423);
+        }
+
+        .register-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .register-container h2 {
+            margin-bottom: 20px;
+            color: #ff4e50;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #ff4e50;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .checkbox-group a {
+            color: #ff4e50;
+            text-decoration: underline;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .checkbox-group a:hover {
+            color: #e03e3f;
+            text-decoration: none;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            background: #ff4e50;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #f9d423;
+            color: #333;
+        }
+
+        .btn-link {
+            background: transparent;
+            color: #ff4e50;
+            border: 2px solid #ff4e50;
+            margin-top: 10px;
+        }
+
+        .btn-link:hover {
+            background: #ff4e50;
+            color: #fff;
+        }
+
+        .links {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .links a {
+            color: #ff4e50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .error {
+            color: #b00020;
+            background: #fdecee;
+            border: 1px solid #f5c2c7;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .success {
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .password-requirements {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .password-requirements ul {
+            list-style: none;
+            padding: 0;
+            margin: 5px 0 0 0;
+        }
+
+        .password-requirements li {
+            margin: 3px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .password-requirements li::before {
+            content: "✗";
+            position: absolute;
+            left: 0;
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .password-requirements li.valid::before {
+            content: "✓";
+            color: #28a745;
+        }
+
+        .password-requirements li.valid {
+            color: #28a745;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <h2>Create Account</h2>
+
+    <div th:if="${param.registered}" class="success">Registration successful. Please login.</div>
+    <div th:if="${param.deleted}" class="success">Account deleted. You can register again.</div>
+    <div th:if="${param.error}" class="error">Registration error.</div>
+    <div th:if="${error}" class="error" th:text="${error}">Registration error.</div>
+
+    <form th:action="@{/register}" th:object="${user}" method="post">
+        <div class="input-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" th:field="*{username}" placeholder="Enter your username" required />
+            <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+        </div>
+
+        <div class="input-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" th:field="*{email}" placeholder="Enter your email" required />
+            <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" th:field="*{password}" placeholder="Enter your password" required minlength="8" />
+            <div class="password-requirements">
+                <small>Password must contain:</small>
+                <ul>
+                    <li id="uppercase-req">At least one uppercase letter (A-Z)</li>
+                    <li id="lowercase-req">At least one lowercase letter (a-z)</li>
+                    <li id="special-req">At least one special character (!@#$%^&*)</li>
+                    <li id="length-req">At least 8 characters long</li>
+                </ul>
+            </div>
+            <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="privacyAccepted" th:field="*{privacyAccepted}" required />
+            <label for="privacyAccepted">I agree to the <a th:href="@{/privacy-policy}" target="_blank" style="color: #ff4e50; text-decoration: underline;">Privacy Policy</a></label>
+            <div class="error" th:if="${#fields.hasErrors('privacyAccepted')}" th:errors="*{privacyAccepted}"></div>
+        </div>
+
+        <button type="submit" class="btn">Create Account</button>
+    </form>
+
+    <div class="links">
+        <p>Already have an account? <a th:href="@{/login}">Login</a></p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const passwordInput = document.getElementById('password');
+        const uppercaseReq = document.getElementById('uppercase-req');
+        const lowercaseReq = document.getElementById('lowercase-req');
+        const specialReq = document.getElementById('special-req');
+        const lengthReq = document.getElementById('length-req');
+
+        function validatePassword() {
+            const password = passwordInput.value;
+
+            // Check uppercase
+            const hasUppercase = /[A-Z]/.test(password);
+            uppercaseReq.classList.toggle('valid', hasUppercase);
+
+            // Check lowercase
+            const hasLowercase = /[a-z]/.test(password);
+            lowercaseReq.classList.toggle('valid', hasLowercase);
+
+            // Check special character
+            const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+            specialReq.classList.toggle('valid', hasSpecial);
+
+            // Check length
+            const hasLength = password.length >= 8;
+            lengthReq.classList.toggle('valid', hasLength);
+        }
+
+        passwordInput.addEventListener('input', validatePassword);
+        passwordInput.addEventListener('blur', validatePassword);
+    });
+</script>
+
+</body>
+</html>
+
+

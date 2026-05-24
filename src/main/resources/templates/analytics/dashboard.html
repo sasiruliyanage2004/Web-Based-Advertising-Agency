@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Ad Agency</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #ff4e50, #fc913a, #f9d423, #ede574, #e1f5c4);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .nav-logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            color: #ff4e50;
+            font-size: 28px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-outline-primary {
+            background: transparent;
+            color: #ff4e50;
+            border: 2px solid #ff4e50;
+        }
+
+        .btn-outline-primary:hover {
+            background: #ff4e50;
+            color: #fff;
+        }
+
+        .btn-primary {
+            background: #ff4e50;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #e03e3f;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .summary-card h5 {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .summary-card h3 {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .text-primary { color: #ff4e50; }
+        .text-success { color: #28a745; }
+        .text-warning { color: #ffc107; }
+        .text-info { color: #17a2b8; }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .metric-card h5 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .metric-card h2 {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-header h5 {
+            color: #333;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #ff4e50;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state h5 {
+            margin-bottom: 10px;
+        }
+
+        .campaign-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-item h6 {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .detail-item h4 {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 100px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            min-height: 300px;
+        }
+
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff4e50, #f9d423);
+        }
+
+        .chart-container canvas {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            width: 100% !important;
+            height: 200px !important;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <a href="/" class="nav-logo">Ad Agency</a>
+        </div>
+        <div class="nav-menu">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/campaigns" class="nav-link">Campaigns</a>
+            <a href="/advertisements/my-ads" class="nav-link">My Ads</a>
+            <a href="/draft-payments/my-payments" class="nav-link">My Payments</a>
+            <a href="/announcements/active" class="nav-link">Announcements</a>
+            <a href="/profile" class="nav-link">Profile</a>
+            <a href="/admin/dashboard" class="nav-link">Admin</a>
+            <a href="/analytics" class="nav-link">Analytics</a>
+            <a href="/login" class="nav-link">Login</a>
+            <a href="/register" class="nav-link">Register</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h2>Analytics Dashboard</h2>
+        <div>
+            <button class="btn btn-outline-primary" onclick="refreshData()">🔄 Refresh</button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+        <div class="summary-card">
+            <h5>Total Clicks</h5>
+            <h3 class="text-success" id="totalClicks" th:text="${summary.totalClicks}">0</h3>
+        </div>
+        <div class="summary-card">
+            <h5>Total Stars</h5>
+            <h3 class="text-info" id="totalStars" th:text="${summary.totalStars}">0</h3>
+        </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <h5>Engagement Rate</h5>
+            <h2 class="text-primary" id="overallCTR" th:text="${#numbers.formatDecimal(summary.overallCTR, 1, 2)} + '%'">0%</h2>
+        </div>
+        <div class="metric-card">
+            <h5>Conversion Rate</h5>
+            <h2 class="text-success" id="overallConversionRate" th:text="${#numbers.formatDecimal(summary.overallConversionRate, 1, 2)} + '%'">0%</h2>
+        </div>
+    </div>
+
+    <!-- Campaign Selection -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Campaign Analytics</h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(campaigns)}" class="empty-state">
+                <h5>No campaigns found</h5>
+                <p>Create your first campaign to see detailed analytics.</p>
+                <a class="btn btn-primary" th:href="@{/campaigns/create}">Create Campaign</a>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(campaigns)}" class="form-row">
+                <div class="form-group">
+                    <label for="campaignSelect">Select Campaign</label>
+                    <select class="form-control" id="campaignSelect">
+                        <option value="">Choose a campaign...</option>
+                        <option th:each="campaign : ${campaigns}"
+                                th:value="${campaign.id}"
+                                th:text="${campaign.campaignName}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" class="form-control" id="startDate" th:value="${#temporals.format(#temporals.createNow().minusDays(30), 'yyyy-MM-dd')}">
+                </div>
+                <div class="form-group">
+                    <label for="endDate">End Date</label>
+                    <input type="date" class="form-control" id="endDate" th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+                </div>
+                <div class="form-group" style="align-self: end;">
+                    <button class="btn btn-primary" type="button" onclick="applyDateRange()">Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Campaign Details -->
+    <div id="campaignDetails" class="card" style="display: none;">
+        <div class="card-header">
+            <h5>Campaign Performance</h5>
+        </div>
+        <div class="card-body">
+            <div class="campaign-details">
+                <div class="detail-item">
+                    <h6>Clicks</h6>
+                    <h4 id="campaignClicks" class="text-success">0</h4>
+                </div>
+                <div class="detail-item">
+                    <h6>Stars</h6>
+                    <h4 id="campaignStars" class="text-info">0</h4>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h5>Engagement Rate</h5>
+                    <h2 id="campaignCTR" class="text-primary">0%</h2>
+                </div>
+                <div class="metric-card">
+                    <h5>Conversion Rate</h5>
+                    <h2 id="campaignConversionRate" class="text-success">0%</h2>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="performanceChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let performanceChart;
+
+    document.getElementById('campaignSelect').addEventListener('change', function() {
+        const campaignId = this.value;
+        if (campaignId) {
+            loadCampaignAnalytics(campaignId);
+        } else {
+            document.getElementById('campaignDetails').style.display = 'none';
+        }
+    });
+
+    document.getElementById('startDate').addEventListener('change', onDateChange);
+    document.getElementById('endDate').addEventListener('change', onDateChange);
+
+    function onDateChange() {
+        const campaignId = document.getElementById('campaignSelect').value;
+        if (campaignId) {
+            // Only auto-update if a campaign is selected
+            loadCampaignAnalytics(campaignId);
+        }
+    }
+
+    function applyDateRange() {
+        const campaignId = document.getElementById('campaignSelect').value;
+        if (campaignId) {
+            loadCampaignAnalytics(campaignId);
+        } else {
+            alert('Select a campaign first');
+        }
+    }
+
+    function loadCampaignAnalytics(campaignId) {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+
+        if (!startDate || !endDate) {
+            alert('Please select both start and end dates');
+            return;
+        }
+
+        fetch(`/analytics/api/campaign/${campaignId}?startDate=${startDate}&endDate=${endDate}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                displayCampaignData(data);
+            })
+            .catch(error => {
+                console.error('Error loading campaign analytics:', error);
+                alert('Error loading campaign data: ' + error.message);
+            });
+    }
+
+    function displayCampaignData(data) {
+        document.getElementById('campaignClicks').textContent = data.clicks || 0;
+        document.getElementById('campaignStars').textContent = data.stars || 0;
+        document.getElementById('campaignCTR').textContent = (data.clickThroughRate || 0).toFixed(2) + '%';
+        document.getElementById('campaignConversionRate').textContent = (data.conversionRate || 0).toFixed(2) + '%';
+
+        // Show the campaign details section
+        document.getElementById('campaignDetails').style.display = 'block';
+
+        // Update chart
+        updatePerformanceChart(data);
+    }
+
+    function updatePerformanceChart(data) {
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+
+        if (performanceChart) {
+            performanceChart.destroy();
+        }
+
+        const labels = Object.keys(data.dailyClicks || {});
+        const clicks = Object.values(data.dailyClicks || {});
+        const stars = Object.values(data.dailyStars || {});
+
+        performanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Clicks',
+                        data: clicks,
+                        borderColor: '#ff4e50',
+                        backgroundColor: 'rgba(255, 78, 80, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ff4e50',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        tension: 0.4,
+                        fill: true,
+                        gradient: {
+                            backgroundColor: {
+                                type: 'linear',
+                                x0: 0,
+                                y0: 0,
+                                x1: 0,
+                                y1: 1,
+                                colorStops: [
+                                    { offset: 0, color: 'rgba(255, 78, 80, 0.3)' },
+                                    { offset: 1, color: 'rgba(255, 78, 80, 0.05)' }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        label: 'Stars',
+                        data: stars,
+                        borderColor: '#f9d423',
+                        backgroundColor: 'rgba(249, 212, 35, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#f9d423',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        tension: 0.4,
+                        fill: true,
+                        gradient: {
+                            backgroundColor: {
+                                type: 'linear',
+                                x0: 0,
+                                y0: 0,
+                                x1: 0,
+                                y1: 1,
+                                colorStops: [
+                                    { offset: 0, color: 'rgba(249, 212, 35, 0.3)' },
+                                    { offset: 1, color: 'rgba(249, 212, 35, 0.05)' }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                aspectRatio: 2.5,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 20,
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            color: '#333'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        borderColor: '#ff4e50',
+                        borderWidth: 2,
+                        cornerRadius: 8,
+                        displayColors: true,
+                        intersect: false,
+                        mode: 'index'
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: 'Date',
+                            color: '#666',
+                            font: {
+                                size: 12,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            display: true,
+                            color: 'rgba(0, 0, 0, 0.1)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#666',
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    y: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: 'Count',
+                            color: '#666',
+                            font: {
+                                size: 12,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            display: true,
+                            color: 'rgba(0, 0, 0, 0.1)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#666',
+                            font: {
+                                size: 11
+                            },
+                            beginAtZero: true,
+                            stepSize: 1
+                        }
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                elements: {
+                    point: {
+                        hoverBackgroundColor: '#ffffff'
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeInOutQuart'
+                }
+            }
+        });
+    }
+
+    function refreshData() {
+        // Refresh summary via AJAX
+        fetch('/analytics/api/summary')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(summary => {
+                if (summary.error) {
+                    throw new Error(summary.error);
+                }
+                document.getElementById('totalClicks').textContent = summary.totalClicks || 0;
+                document.getElementById('totalStars').textContent = summary.totalStars || 0;
+                const ctr = Number(summary.overallCTR || 0).toFixed(2) + '%';
+                const conv = Number(summary.overallConversionRate || 0).toFixed(2) + '%';
+                document.getElementById('overallCTR').textContent = ctr;
+                document.getElementById('overallConversionRate').textContent = conv;
+            })
+            .catch(error => {
+                console.error('Error refreshing summary:', error);
+                alert('Error refreshing data: ' + error.message);
+            });
+
+        // If a campaign is selected, refresh its analytics too
+        const campaignId = document.getElementById('campaignSelect').value;
+        if (campaignId) {
+            loadCampaignAnalytics(campaignId);
+        }
+    }
+</script>
+
+</body>
+</html>
+

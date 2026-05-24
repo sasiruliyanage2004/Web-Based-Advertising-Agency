@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advertisements - <span th:text="${campaign.campaignName}"></span></title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #ff4e50;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .campaign-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            background: #f0f8ff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .meta-item strong {
+            color: #ff4e50;
+        }
+
+        .instructions {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff4e50;
+        }
+
+        .instructions h3 {
+            color: #ff4e50;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .create-ad-btn {
+            background: #ff4e50;
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+
+        .create-ad-btn:hover {
+            background: #e03e3f;
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .advertisements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .advertisement-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .advertisement-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .advertisement-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .advertisement-content {
+            padding: 20px;
+        }
+
+        .advertisement-content h3 {
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .advertisement-content p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .advertisement-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.PENDING {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.APPROVED {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.REJECTED {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.PAID {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .advertisement-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: #ff4e50;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #e03e3f;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .comments-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .comment-form {
+            margin-bottom: 20px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .comment {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .comment-date {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .comment-actions {
+            margin-top: 10px;
+        }
+
+        .comment-actions .btn {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Campaign Header -->
+    <div class="header">
+        <h1 th:text="${campaign.campaignName}">Campaign Name</h1>
+        <p th:text="${campaign.description}">Campaign Description</p>
+        <div class="campaign-meta">
+            <div class="meta-item">
+                <strong>Start Date:</strong> <span th:text="${#temporals.format(campaign.startDate, 'dd/MM/yyyy')}"></span>
+            </div>
+            <div class="meta-item">
+                <strong>End Date:</strong> <span th:text="${#temporals.format(campaign.endDate, 'dd/MM/yyyy')}"></span>
+            </div>
+            <div class="meta-item">
+                <strong>Brand:</strong> <span th:text="${campaign.brand}"></span>
+            </div>
+            <div class="meta-item">
+                <strong>Status:</strong> <span th:text="${campaign.status}"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions">
+        <h3>How to Submit Your Advertisement:</h3>
+        <ol>
+            <li>Click "Create Advertisement" below</li>
+            <li>Fill in your advertisement details and upload an image</li>
+            <li>Make payment for your advertisement</li>
+            <li>Wait for admin approval</li>
+            <li>Once approved, your ad will appear on the homepage</li>
+        </ol>
+    </div>
+
+    <!-- Create Advertisement Button -->
+    <a th:href="@{'/advertisements/create/' + ${campaign.id}}" class="create-ad-btn">Create Advertisement</a>
+
+
+    <!-- Advertisements Grid -->
+    <div class="advertisements-grid" th:if="${advertisements != null and !advertisements.empty}">
+        <div class="advertisement-card" th:each="ad : ${advertisements}">
+            <img th:if="${ad.imagePath}" th:src="@{'/' + ${ad.imagePath}}" alt="Advertisement" />
+            <img th:unless="${ad.imagePath}" src="https://source.unsplash.com/400x200/?advertisement" alt="Advertisement" />
+            <div class="advertisement-content">
+                <h3 th:text="${ad.title}">Advertisement Title</h3>
+                <p th:text="${ad.content}">Advertisement content...</p>
+
+                <div class="advertisement-meta">
+                    <span class="status" th:classappend="${ad.status}" th:text="${ad.status}">PENDING</span>
+                    <small th:text="${#temporals.format(ad.createdAt, 'dd/MM/yyyy HH:mm')}">Created Date</small>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="comments-section">
+                    <h4>Comments</h4>
+
+                    <!-- Comment Form -->
+                    <form th:action="@{'/comments/create/' + ${ad.id}}" method="post" class="comment-form">
+                        <textarea name="content" placeholder="Write a comment..." required></textarea>
+                        <button type="submit" class="btn btn-primary">Post Comment</button>
+                    </form>
+
+                    <!-- Comments List -->
+                    <div class="comments-list" th:if="${ad.comments != null and !ad.comments.empty}">
+                        <div class="comment" th:each="comment : ${ad.comments}">
+                            <div class="comment-header">
+                                <span class="comment-author" th:text="${comment.user.username}">Username</span>
+                                <span class="comment-date" th:text="${#temporals.format(comment.createdAt, 'dd/MM/yyyy HH:mm')}">Date</span>
+                            </div>
+                            <p th:text="${comment.content}">Comment content</p>
+                            <div class="comment-actions" th:if="${comment.user.id == currentUser.id}">
+                                <a th:href="@{'/comments/edit/' + ${comment.id}}" class="btn btn-secondary">Edit</a>
+                                <form th:action="@{'/comments/delete/' + ${comment.id}}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advertisement Actions -->
+                <div class="advertisement-actions">
+                    <a th:href="@{'/draft-payments/create/' + ${ad.id}}" class="btn btn-success" th:if="${ad.status.name() == 'PENDING'}">Make Payment</a>
+                    <a th:href="@{'/advertisements/edit/' + ${ad.id}}" class="btn btn-secondary" th:if="${ad.user.id == currentUser.id}">Edit</a>
+                    <form th:action="@{'/advertisements/delete/' + ${ad.id}}" method="post" style="display: inline;" th:if="${ad.user.id == currentUser.id}">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" th:if="${advertisements == null or advertisements.empty}">
+        <h3>No Advertisements Yet</h3>
+        <p>Be the first to create an advertisement for this campaign!</p>
+        <a th:href="@{'/advertisements/create/' + ${campaign.id}}" class="create-ad-btn">Create Advertisement</a>
+    </div>
+</div>
+</body>
+</html>

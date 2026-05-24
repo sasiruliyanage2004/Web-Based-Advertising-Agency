@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - <span th:text="${advertisement.title}"></span></title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            color: #ff4e50;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: #666;
+        }
+
+        .advertisement-info {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .advertisement-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .advertisement-info p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff4e50;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .file-input {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            background: #ff4e50;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .file-input:hover {
+            background: #e03e3f;
+        }
+
+        .file-input input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #ff4e50;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #e03e3f;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .payment-info {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .payment-info h4 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+
+        .payment-info ul {
+            color: #155724;
+            margin-left: 20px;
+        }
+
+        .payment-info li {
+            margin-bottom: 5px;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <div class="form-header">
+                <h1>Payment Information</h1>
+                <p>Complete your payment to activate your advertisement</p>
+            </div>
+
+            <!-- Advertisement Information -->
+            <div class="advertisement-info">
+                <h3 th:text="${advertisement.title}">Advertisement Title</h3>
+                <p th:text="${advertisement.content}">Advertisement content...</p>
+                <p><strong>Campaign:</strong> <span th:text="${advertisement.campaign.campaignName}"></span></p>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="payment-info">
+                <h4>Payment Instructions</h4>
+                <ul>
+                    <li>Make a payment to the campaign owner</li>
+                    <li>Upload a clear photo of the money slip</li>
+                    <li>Enter the exact amount paid</li>
+                    <li>Provide your full name as it appears on the slip</li>
+                    <li>Your advertisement will be activated after payment verification</li>
+                </ul>
+            </div>
+
+            <!-- Payment Form -->
+            <form th:action="@{'/draft-payments/create/' + ${advertisement.id}}" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="amount">Payment Amount (Rs.) <span class="required">*</span></label>
+                    <input type="number" id="amount" name="amount" required min="1" step="0.01" placeholder="Enter the amount you paid">
+                </div>
+
+                <div class="form-group">
+                    <label for="payerName">Your Full Name <span class="required">*</span></label>
+                    <input type="text" id="payerName" name="payerName" required maxlength="100" placeholder="Enter your full name as it appears on the slip">
+                </div>
+
+                <div class="form-group">
+                    <label for="moneySlipFile">Money Slip Photo <span class="required">*</span></label>
+                    <div class="file-input">
+                        <input type="file" id="moneySlipFile" name="moneySlipFile" accept="image/*" required>
+                        Choose Money Slip Photo
+                    </div>
+                    <div class="file-info">
+                        Supported formats: JPG, PNG, GIF. Max size: 5MB. Make sure the slip is clearly visible.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Additional Notes (Optional)</label>
+                    <textarea id="notes" name="notes" maxlength="500" placeholder="Any additional information about your payment..."></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Save Payment</button>
+                    <a th:href="@{'/campaigns/' + ${advertisement.campaign.id} + '/advertisements'}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

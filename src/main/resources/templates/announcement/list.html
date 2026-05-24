@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcements</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #ff4e50;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .campaign-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            background: #f0f8ff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .meta-item strong {
+            color: #ff4e50;
+        }
+
+        .advertisements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .advertisement-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .advertisement-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .advertisement-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .advertisement-content {
+            padding: 20px;
+        }
+
+        .advertisement-content h3 {
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .advertisement-content p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .advertisement-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.PENDING {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.APPROVED {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.REJECTED {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.PAID {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .advertisement-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: #ff4e50;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #e03e3f;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .create-ad-btn {
+            background: #ff4e50;
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+
+        .create-ad-btn:hover {
+            background: #e03e3f;
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .comments-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .comment-form {
+            margin-bottom: 20px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .comment {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .comment-date {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .comment-actions {
+            margin-top: 10px;
+        }
+
+        .comment-actions .btn {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        /* Go Back Button */
+        .back-btn {
+            display: inline-block;
+            background: #ff4e50;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+            box-shadow: 0 3px 10px rgba(255,78,80,0.3);
+        }
+        .back-btn:hover {
+            background: #e03e3f;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Announcements Header -->
+    <div class="header">
+        <h1>Announcements</h1>
+        <p>Stay updated with the latest announcements from our team</p>
+        <!-- 🔙 Go Back Home Button -->
+        <a th:href="@{/}" class="back-btn">← Go Back Home</a>
+    </div>
+
+    <!-- Create Announcement Button (Admin Only) -->
+    <a th:href="@{/announcements/create}" class="create-ad-btn" th:if="${session.user != null and session.user.role.toString() == 'ADMIN'}">Create Announcement</a>
+
+    <!-- Announcements Grid -->
+    <div class="advertisements-grid" th:if="${announcements != null and !announcements.empty}">
+        <div class="advertisement-card" th:each="announcement : ${announcements}">
+            <div class="advertisement-content">
+                <h3 th:text="${announcement.title}">Announcement Title</h3>
+                <p th:text="${announcement.description}">Announcement content...</p>
+
+                <div class="advertisement-meta">
+                    <span class="status" th:classappend="${announcement.active ? 'active' : 'inactive'}"
+                          th:text="${announcement.active ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</span>
+                    <small th:text="${#temporals.format(announcement.createdAt, 'dd/MM/yyyy HH:mm')}">Created Date</small>
+                </div>
+
+                <!-- Announcement Actions (Admin Only) -->
+                <div class="advertisement-actions" th:if="${session.user != null and session.user.role.toString() == 'ADMIN'}">
+                    <a th:href="@{'/announcements/edit/' + ${announcement.id}}" class="btn btn-secondary">Edit</a>
+                    <form th:action="@{'/announcements/toggle/' + ${announcement.id}}" method="post" style="display: inline;">
+                        <button type="submit" class="btn" th:class="${announcement.active ? 'btn-warning' : 'btn-success'}"
+                                th:text="${announcement.active ? 'Deactivate' : 'Activate'}">Toggle</button>
+                    </form>
+                    <form th:action="@{'/announcements/delete/' + ${announcement.id}}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" th:if="${announcements == null or announcements.empty}">
+        <h3>No Announcements Yet</h3>
+        <p>No announcements have been posted yet.</p>
+        <!-- Add Go Back Button for empty state too -->
+        <a th:href="@{/}" class="back-btn">← Go Back Home</a>
+    </div>
+</div>
+</body>
+</html>
